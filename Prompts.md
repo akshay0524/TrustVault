@@ -6,6 +6,7 @@ Entry 1 - Sat 5 Dec - Wrong stack in the starter
 2.What the AI gave me: a FastAPI backend in backend/ with config.py, database.py, main.py
 3.What was wrong: why it didn't fit the challenge: FastAPI returns JSON for a separate frontend, but I'm building Flask with server-rendered pages. Also I hadn't written it and couldn't explain it.
 4.What I did: removed backend/ in commit 3954cad, kept the history, rebuilding by hand in Flask
+5.How I noticed: 4th december i was planning how should i begin this , and after giving the prompt, I found various errors such as my identity was kept as your name , and after viewing the backend structure i removed it
 
 Entry 2 - Sat 5 Dec - Git identity placeholders
 (important)1.What went wrong: my first two commits show the author "Your Name" because Git was configured with placeholder values `Your Name` / `you@example.com`, copied from an example.
