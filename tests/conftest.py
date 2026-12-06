@@ -1,0 +1,38 @@
+import os
+
+import pytest
+from dotenv import load_dotenv
+
+load_dotenv()
+
+from app import create_app
+from app.extensions import db
+
+TEST_URL = os.environ.get("TEST_DATABASE_URL")
+REAL_URL = os.environ.get("DATABASE_URL")
+
+# Safety lock: refuse to run against anything that isn't clearly a test DB
+if not TEST_URL:
+    pytest.exit("TEST_DATABASE_URL is not set. Refusing to run tests.")
+if TEST_URL == REAL_URL or not TEST_URL.split("?")[0].endswith("_test"):
+    pytest.exit("TEST_DATABASE_URL must differ from DATABASE_URL and end in _test.")
+
+
+@pytest.fixture
+def app():
+    app = create_app({
+        "TESTING": True,
+        "SQLALCHEMY_DATABASE_URI": TEST_URL,
+        "WTF_CSRF_ENABLED": False,
+        "SESSION_COOKIE_SECURE": False,
+    })
+    with app.app_context():
+        db.create_all()
+        yield app
+        db.session.remove()
+        db.drop_all()
+
+
+@pytest.fixture
+def client(app):
+    return app.test_client()

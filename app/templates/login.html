@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Login</h2>
+<form method="post">
+    {{ form.hidden_tag() }}
+
+    <label>{{ form.username.label.text }}
+        {{ form.username() }}
+    </label>
+    {% for e in form.username.errors %}<small>{{ e }}</small><br>{% endfor %}
+
+    <label>{{ form.password.label.text }}
+        {{ form.password() }}
+    </label>
+    {% for e in form.password.errors %}<small>{{ e }}</small><br>{% endfor %}
+
+    {{ form.submit() }}
+</form>
+{% endblock %}
