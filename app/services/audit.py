@@ -43,3 +43,24 @@ def log_event(actor_user_id, action, document_id=None, target_user_id=None):
     )
     db.session.add(entry)
     return entry
+def verify_chain():
+    """Return (True, None) if the log is intact, else (False, id_of_first_bad_row)."""
+    rows = db.session.execute(
+        db.select(AuditLog).order_by(AuditLog.id)
+    ).scalars().all()
+    expected_prev = GENESIS
+    for row in rows:
+        if row.prev_hash != expected_prev:
+            return False, row.id
+        recomputed = compute_hash(
+            row.prev_hash,
+            row.actor_user_id,
+            row.action,
+            row.document_id,
+            row.target_user_id,
+            row.timestamp,
+        )
+        if row.entry_hash != recomputed:
+            return False, row.id
+        expected_prev = row.entry_hash
+    return True, None
