@@ -5,9 +5,8 @@ from flask import Blueprint, abort, flash, redirect, render_template, send_file,
 from app.services.access import Access, get_access
 from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
-
 from app.extensions import db
-from app.forms import UploadForm
+from app.forms import ShareForm, UploadForm
 from app.models import Document, Share, User
 from app.services.audit import log_event
 
@@ -108,3 +107,53 @@ def shared_with_me():
         .order_by(Document.created_at.desc())
     ).all()
     return render_template("shared.html", rows=rows)
+@bp.route("/documents/<uuid:doc_id>/share", methods=["GET", "POST"])
+@login_required
+def share(doc_id):
+    doc = _load(doc_id, Access.OWNER)   # only owner/admin gets past this line
+    form = ShareForm()
+    if form.validate_on_submit():
+        username = form.username.data.strip().lower()
+        target = db.session.execute(
+            db.select(User).filter_by(username=username)
+        ).scalar_one_or_none()
+        if target is None:
+            flash("No such user.")
+        elif target.id == doc.owner_id:
+            flash("The owner already has full access.")
+        else:
+            row = db.session.execute(
+                db.select(Share).filter_by(document_id=doc.id, user_id=target.id)
+            ).scalar_one_or_none()
+            if row is not None:
+                row.level = form.level.data
+            else:
+                db.session.add(
+                    Share(document_id=doc.id, user_id=target.id, level=form.level.data)
+                )
+            log_event(current_user.id, "share", document_id=doc.id, target_user_id=target.id)
+            db.session.commit()
+            flash("Shared.")
+            return redirect(url_for("docs.share", doc_id=doc_id))
+    shares = db.session.execute(
+        db.select(Share, User.username)
+        .join(User, User.id == Share.user_id)
+        .where(Share.document_id == doc.id)
+    ).all()
+    return render_template("share.html", doc=doc, form=form, shares=shares)
+
+
+@bp.route("/documents/<uuid:doc_id>/revoke/<int:user_id>", methods=["POST"])
+@login_required
+def revoke(doc_id, user_id):
+    doc = _load(doc_id, Access.OWNER)
+    row = db.session.execute(
+        db.select(Share).filter_by(document_id=doc.id, user_id=user_id)
+    ).scalar_one_or_none()
+    if row is None:
+        abort(404)
+    db.session.delete(row)
+    log_event(current_user.id, "revoke", document_id=doc.id, target_user_id=user_id)
+    db.session.commit()
+    flash("Access revoked.")
+    return redirect(url_for("docs.share", doc_id=doc_id))

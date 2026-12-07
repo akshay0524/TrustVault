@@ -19,7 +19,8 @@
             <td>{{ d.created_at.strftime("%Y-%m-%d %H:%M") }} UTC</td>
             <td>
                 <a href="{{ url_for('docs.view', doc_id=d.id) }}">View</a> |
-                <a href="{{ url_for('docs.download', doc_id=d.id) }}">Download</a>
+                <a href="{{ url_for('docs.download', doc_id=d.id) }}">Download</a> |
+                <a href="{{ url_for('docs.share', doc_id=d.id) }}">Share</a>
             </td>
         </tr>
         {% endfor %}

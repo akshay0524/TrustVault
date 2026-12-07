@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import PasswordField, StringField, SubmitField
+from wtforms import PasswordField, SelectField, StringField, SubmitField
 from wtforms.validators import DataRequired, EqualTo, Length, Regexp
 from flask_wtf.file import FileField, FileRequired
 
@@ -26,3 +26,7 @@ class LoginForm(FlaskForm):
 class UploadForm(FlaskForm):
     file = FileField("File", validators=[FileRequired()])
     submit = SubmitField("Upload")
+class ShareForm(FlaskForm):
+    username = StringField("Share with (username)", validators=[DataRequired(), Length(max=50)])
+    level = SelectField("Level", choices=[("VIEW", "View only"), ("DOWNLOAD", "View and download")])
+    submit = SubmitField("Share")

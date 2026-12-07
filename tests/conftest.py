@@ -2,7 +2,7 @@ import os
 
 import pytest
 from dotenv import load_dotenv
-
+from flask import g
 load_dotenv()
 
 from app import create_app
@@ -26,6 +26,11 @@ def app():
         "WTF_CSRF_ENABLED": False,
         "SESSION_COOKIE_SECURE": False,
     })
+    @app.before_request
+    def _forget_cached_login():
+        # Tests keep one app context open, so clear Flask-Login's cache per request,
+        # like a real server does.
+        g.pop("_login_user", None)
     with app.app_context():
         db.create_all()
         yield app

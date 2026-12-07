@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Share "{{ doc.filename }}"</h1>
+<form method="post">
+    {{ form.hidden_tag() }}
+    {{ form.username.label }} {{ form.username() }}
+    {% for e in form.username.errors %}<small>{{ e }}</small>{% endfor %}
+    {{ form.level.label }} {{ form.level() }}
+    {{ form.submit() }}
+</form>
+
+<h2>Who has access</h2>
+{% if shares %}
+<table>
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Level</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s, name in shares %}
+        <tr>
+            <td>{{ name }}</td>
+            <td>{{ s.level }}</td>
+            <td>
+                <form method="post" action="{{ url_for('docs.revoke', doc_id=doc.id, user_id=s.user_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Revoke</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Not shared with anyone. This document is private.</p>
+{% endif %}
+{% endblock %}
