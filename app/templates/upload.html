@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Upload a document</h1>
+<form method="post" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    {{ form.file.label }} {{ form.file() }}
+    {% for e in form.file.errors %}<small>{{ e }}</small>{% endfor %}
+    {{ form.submit() }}
+</form>
+{% endblock %}

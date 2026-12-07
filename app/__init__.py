@@ -22,6 +22,8 @@ def create_app(test_config=None):
     from app import models  # noqa: F401  (so migrations can see the tables)
     from app.auth import bp as auth_bp
     app.register_blueprint(auth_bp)
+    from app.documents import bp as docs_bp
+    app.register_blueprint(docs_bp)
 
     @app.route("/")
     def home():
