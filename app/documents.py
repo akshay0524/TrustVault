@@ -8,7 +8,7 @@ from werkzeug.utils import secure_filename
 
 from app.extensions import db
 from app.forms import UploadForm
-from app.models import Document
+from app.models import Document, Share, User
 from app.services.audit import log_event
 
 bp = Blueprint("docs", __name__)
@@ -41,7 +41,7 @@ def upload():
         log_event(current_user.id, "upload", document_id=doc.id)
         db.session.commit()
         flash("Uploaded.")
-        return redirect(url_for("docs.upload"))
+        return redirect(url_for("docs.my_documents"))
     return render_template("upload.html", form=form)
 def _load(doc_id, needed):
     doc = db.session.get(Document, doc_id)
@@ -86,3 +86,25 @@ def download(doc_id):
     log_event(current_user.id, "download", document_id=doc.id)
     db.session.commit()
     return _serve(data, ctype, name, as_attachment=True)
+@bp.route("/documents")
+@login_required
+def my_documents():
+    docs = db.session.execute(
+        db.select(Document)
+        .filter_by(owner_id=current_user.id)
+        .order_by(Document.created_at.desc())
+    ).scalars().all()
+    return render_template("my_documents.html", docs=docs)
+
+
+@bp.route("/shared")
+@login_required
+def shared_with_me():
+    rows = db.session.execute(
+        db.select(Document, Share.level, User.username)
+        .join(Share, Share.document_id == Document.id)
+        .join(User, User.id == Document.owner_id)
+        .where(Share.user_id == current_user.id)
+        .order_by(Document.created_at.desc())
+    ).all()
+    return render_template("shared.html", rows=rows)

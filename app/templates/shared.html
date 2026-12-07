@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Shared with me</h1>
+{% if rows %}
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>From</th>
+            <th>Your access</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for d, level, owner in rows %}
+        <tr>
+            <td>{{ d.filename }}</td>
+            <td>{{ owner }}</td>
+            <td>{{ level }}</td>
+            <td>
+                <a href="{{ url_for('docs.view', doc_id=d.id) }}">View</a>
+                {% if level == "DOWNLOAD" %}
+                | <a href="{{ url_for('docs.download', doc_id=d.id) }}">Download</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Nothing has been shared with you.</p>
+{% endif %}
+{% endblock %}

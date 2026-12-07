@@ -12,6 +12,11 @@
     <main class="container">
         <h1>TrustVault</h1>
         {% if current_user.is_authenticated %}
+        <nav>
+            <a href="{{ url_for('docs.my_documents') }}">My documents</a> |
+            <a href="{{ url_for('docs.shared_with_me') }}">Shared with me</a> |
+            <a href="{{ url_for('docs.upload') }}">Upload</a>
+        </nav>
         <form method="post" action="{{ url_for('auth.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit">Log out ({{ current_user.username }})</button>
