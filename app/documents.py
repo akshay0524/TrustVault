@@ -157,3 +157,12 @@ def revoke(doc_id, user_id):
     db.session.commit()
     flash("Access revoked.")
     return redirect(url_for("docs.share", doc_id=doc_id))
+@bp.route("/documents/<uuid:doc_id>/delete", methods=["POST"])
+@login_required
+def delete(doc_id):
+    doc = _load(doc_id, Access.OWNER)   # 404 stranger, 403 below owner, admin passes
+    log_event(current_user.id, "delete", document_id=doc.id)
+    db.session.delete(doc)
+    db.session.commit()                 # audit row + delete in ONE transaction
+    flash("Document deleted.")
+    return redirect(url_for("docs.my_documents"))

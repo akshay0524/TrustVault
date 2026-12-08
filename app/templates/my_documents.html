@@ -20,7 +20,13 @@
             <td>
                 <a href="{{ url_for('docs.view', doc_id=d.id) }}">View</a> |
                 <a href="{{ url_for('docs.download', doc_id=d.id) }}">Download</a> |
-                <a href="{{ url_for('docs.share', doc_id=d.id) }}">Share</a>
+                <a href="{{ url_for('docs.share', doc_id=d.id) }}">Share</a> |
+                <form method="post" action="{{ url_for('docs.delete', doc_id=d.id) }}" style="display:inline"
+                    onsubmit="return confirm('Delete this document for good?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="outline secondary"
+                        style="width:auto; margin:0; padding:0.2rem 0.6rem;">Delete</button>
+                </form>
             </td>
         </tr>
         {% endfor %}
