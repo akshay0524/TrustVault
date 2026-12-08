@@ -4,7 +4,9 @@ import pytest
 from dotenv import load_dotenv
 from flask import g
 load_dotenv()
+from sqlalchemy import text
 
+from app.services.audit_guard import CREATE_STATEMENTS
 from app import create_app
 from app.extensions import db
 
@@ -33,6 +35,9 @@ def app():
         g.pop("_login_user", None)
     with app.app_context():
         db.create_all()
+        for statement in CREATE_STATEMENTS:
+            db.session.execute(text(statement))
+        db.session.commit()
         yield app
         db.session.remove()
         db.drop_all()
