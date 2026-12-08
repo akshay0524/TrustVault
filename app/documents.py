@@ -1,14 +1,15 @@
 import mimetypes
 import uuid
 import io
-from flask import Blueprint, abort, flash, redirect, render_template, send_file, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, send_file, url_for
 from app.services.access import Access, get_access
 from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
 from app.extensions import db
 from app.forms import ShareForm, UploadForm
-from app.models import Document, Share, User
+from app.models import Document, Share, User , utcnow,AuditLog
 from app.services.audit import log_event
+from datetime import timedelta
 
 bp = Blueprint("docs", __name__)
 
@@ -42,12 +43,32 @@ def upload():
         flash("Uploaded.")
         return redirect(url_for("docs.my_documents"))
     return render_template("upload.html", form=form)
+DENIED_LIMIT = 20
+DENIED_WINDOW = timedelta(minutes=10)
+
+
+def _record_denied(doc_id):
+    # always goes to the server log (Render), which is not tamper-evident
+    current_app.logger.warning("access denied: user=%s doc=%s", current_user.id, doc_id)
+    recent = db.session.query(AuditLog).filter(
+        AuditLog.actor_user_id == current_user.id,
+        AuditLog.action == "access_denied",
+        AuditLog.timestamp >= utcnow() - DENIED_WINDOW,
+    ).count()
+    if recent >= DENIED_LIMIT:
+        return  # cap reached: the table stays protected from flooding
+    log_event(current_user.id, "access_denied", document_id=doc_id)
+    db.session.commit()
+
+
 def _load(doc_id, needed):
     doc = db.session.get(Document, doc_id)
     access = get_access(current_user, doc)
     if access == Access.NONE:
+        _record_denied(doc_id)
         abort(404)
     if access < needed:
+        _record_denied(doc_id)
         abort(403)
     return doc
 
