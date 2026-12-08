@@ -26,6 +26,8 @@ def create_app(test_config=None):
     app.register_blueprint(docs_bp)
     from app.cli import register_cli
     register_cli(app)
+    from app.audit_page import bp as audit_bp
+    app.register_blueprint(audit_bp)
 
     @app.route("/")
     def home():

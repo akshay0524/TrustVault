@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Audit trail</h1>
+{% if chain is not none %}
+{% if chain[0] %}
+<p><strong>Chain check: intact.</strong></p>
+{% else %}
+<p><strong>Chain check: BROKEN at entry {{ chain[1] }}.</strong></p>
+{% endif %}
+{% endif %}
+{% if rows %}
+<table>
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>When (UTC)</th>
+            <th>Who</th>
+            <th>Action</th>
+            <th>Document</th>
+            <th>Target user</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for entry, actor_name, target_name, filename in rows %}
+        <tr>
+            <td>{{ entry.id }}</td>
+            <td>{{ entry.timestamp.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+            <td>{{ actor_name or "-" }}</td>
+            <td>{{ entry.action }}</td>
+            <td>
+                {% if entry.document_id is none %}-
+                {% elif filename %}{{ filename }}
+                {% else %}(deleted) {{ entry.document_id|string|truncate(8, True, "") }}
+                {% endif %}
+            </td>
+            <td>{{ target_name or "-" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No audit entries to show yet.</p>
+{% endif %}
+{% endblock %}

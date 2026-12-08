@@ -16,6 +16,7 @@
             <a href="{{ url_for('docs.my_documents') }}">My documents</a> |
             <a href="{{ url_for('docs.shared_with_me') }}">Shared with me</a> |
             <a href="{{ url_for('docs.upload') }}">Upload</a>
+            <a href="{{ url_for('audit.audit_page') }}">Audit</a>
         </nav>
         <form method="post" action="{{ url_for('auth.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
