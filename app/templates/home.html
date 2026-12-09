@@ -1,4 +1,19 @@
 {% extends "base.html" %}
+
 {% block content %}
-<h1>Hello from TrustVault</h1>
+<h2>Share documents safely</h2>
+<p>
+    TrustVault lets you upload private documents and share them with a
+    specific person at View or Download level. You can take access away at
+    any time, and every action is recorded in a tamper-evident audit trail.
+</p>
+
+{% if current_user.is_authenticated %}
+<p>You are logged in as <strong>{{ current_user.username }}</strong>.</p>
+<a role="button" href="{{ url_for('docs.my_documents') }}">My documents</a>
+<a role="button" class="secondary" href="{{ url_for('docs.upload') }}">Upload a document</a>
+{% else %}
+<a role="button" href="{{ url_for('auth.signup') }}">Sign up</a>
+<a role="button" class="secondary" href="{{ url_for('auth.login') }}">Log in</a>
+{% endif %}
 {% endblock %}

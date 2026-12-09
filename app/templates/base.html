@@ -10,22 +10,37 @@
 
 <body>
     <main class="container">
-        <h1>TrustVault</h1>
+        <h1><a href="{{ url_for('home') }}" style="text-decoration:none">TrustVault</a></h1>
         {% if current_user.is_authenticated %}
         <nav>
-            <a href="{{ url_for('docs.my_documents') }}">My documents</a> |
-            <a href="{{ url_for('docs.shared_with_me') }}">Shared with me</a> |
-            <a href="{{ url_for('docs.upload') }}">Upload</a>
-            <a href="{{ url_for('audit.audit_page') }}">Audit</a>
+            <ul>
+                <li><a href="{{ url_for('docs.my_documents') }}">My documents</a></li>
+                <li><a href="{{ url_for('docs.shared_with_me') }}">Shared with me</a></li>
+                <li><a href="{{ url_for('docs.upload') }}">Upload</a></li>
+                <li><a href="{{ url_for('audit.audit_page') }}">Audit</a></li>
+            </ul>
+            <ul>
+                <li>
+                    <form method="post" action="{{ url_for('auth.logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit">Log out ({{ current_user.username }})</button>
+                    </form>
+                </li>
+            </ul>
         </nav>
-        <form method="post" action="{{ url_for('auth.logout') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit">Log out ({{ current_user.username }})</button>
-        </form>
+        {% else %}
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('auth.signup') }}">Sign up</a></li>
+                <li><a href="{{ url_for('auth.login') }}">Log in</a></li>
+            </ul>
+        </nav>
         {% endif %}
+
         {% for message in get_flashed_messages() %}
         <p><mark>{{ message }}</mark></p>
         {% endfor %}
+
         {% block content %}{% endblock %}
     </main>
 </body>
