@@ -85,3 +85,4 @@ The rest of the suite (about 75 tests in total) covers signup, login, uploads an
 - The share page says "No such user.", so a logged-in owner can check whether a username exists. Unknown usernames are also rejected slightly faster at login.
 - Admin has full access, as the brief requires, so that account must only ever come from environment variables.
 - Uploads are not scanned for malware.
+- The chain uses plain SHA-256 with no secret key. Someone with database write access, who also bypassed the trigger, could edit a row and recompute every later hash, and `verify_chain` would still say "intact". A keyed hash (HMAC) or storing the latest hash outside the database would reduce this. I did not add it because it would invalidate the existing chain.
