@@ -10,8 +10,6 @@
 
 {% if current_user.is_authenticated %}
 <p>You are logged in as <strong>{{ current_user.username }}</strong>.</p>
-<a role="button" href="{{ url_for('docs.my_documents') }}">My documents</a>
-<a role="button" class="secondary" href="{{ url_for('docs.upload') }}">Upload a document</a>
 {% else %}
 <a role="button" href="{{ url_for('auth.signup') }}">Sign up</a>
 <a role="button" class="secondary" href="{{ url_for('auth.login') }}">Log in</a>

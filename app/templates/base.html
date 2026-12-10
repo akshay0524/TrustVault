@@ -28,12 +28,7 @@
                 </li>
             </ul>
         </nav>
-        {% else %}
-        <nav>
-            <ul>
-                <li><a href="{{ url_for('auth.signup') }}">Sign up</a></li>
-                <li><a href="{{ url_for('auth.login') }}">Log in</a></li>
-            </ul>
+        {% elif request.endpoint != 'home' %}
         </nav>
         {% endif %}
 
